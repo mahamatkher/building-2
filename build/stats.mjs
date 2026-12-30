@@ -1,0 +1,2 @@
+import {register} from 'module';register('./three-hook.mjs',import.meta.url);const m=await import('../app/model.js');const t=Date.now();const R=m.build();console.log('lm',R.lm,'quads',R.quads.length,'meshes',R.meshes.length,'props',R.props.length,'lights',R.lights.length,'solids',R.solids.length,Date.now()-t+'ms');
+let n=0;for(const q of R.quads)if(q.p.some(p=>!isFinite(p.x+p.y+p.z)))n++;console.log('bad',n,[...new Set([...R.quads.map(q=>q.mat),...R.meshes.map(q=>q.mat)])].join(' '));

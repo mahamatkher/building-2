@@ -1,0 +1,8 @@
+import {chromium} from 'playwright-core';const [w,h,d]=(process.env.V||'1920,1080,1').split(',').map(Number);
+const b=await chromium.launch({channel:'chrome',headless:true,args:['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:d});
+await p.addInitScript(()=>{window.LT=[];new PerformanceObserver(l=>l.getEntries().forEach(e=>LT.push([Math.round(e.startTime),Math.round(e.duration)]))).observe({type:'longtask',buffered:true});window.F=[];let l=0;const f=t=>{F.push(t-l);l=t;requestAnimationFrame(f)};requestAnimationFrame(f)});
+const t=Date.now();await p.goto('http://localhost:5196/');await p.waitForSelector('#load.off',{state:'attached',timeout:60000});console.log('ready ms',Date.now()-t);
+const m=async(n,ms,fn)=>{await p.evaluate(()=>{F.length=0;LT.length=0});if(fn)await p.evaluate(fn);await p.waitForTimeout(ms);console.log(n,await p.evaluate(()=>{const a=[...F].sort((x,y)=>x-y),r=villa.S.renderer;return JSON.stringify({fps:+(1000*a.length/a.reduce((x,y)=>x+y,0)).toFixed(1),p95:Math.round(a[a.length*.95|0]),worst:Math.round(a.at(-1)),long:LT.map(x=>x[1]).slice(0,12),ratio:r.getPixelRatio(),geo:r.info.memory,progs:r.info.programs.length})}))};
+await m('first 4s',4000);await m('orbit',4000,()=>{window.T=setInterval(()=>{villa.orbit.object.position.x+=.05},16)});await p.evaluate(()=>clearInterval(T));await m('still',3000);
+await m('salon enter',3000,()=>villa.go('salon-hommes'));await m('salon turn',4000,()=>{window.T=setInterval(()=>{villa.view.yaw+=.01},16)});await p.evaluate(()=>clearInterval(T));await m('salon still',3000);await m('tour',9000,()=>villa.setMode('tour'));
+await b.close();

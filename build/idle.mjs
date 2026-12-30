@@ -1,0 +1,6 @@
+// the page must stop drawing when nothing moves
+import {chromium} from 'playwright-core';
+const b=await chromium.launch({channel:'chrome',headless:true,args:['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:1366,height:768}});const er=[];p.on('pageerror',e=>er.push(e.message));p.on('console',m=>m.type()==='error'&&er.push(m.text()));await p.goto('http://localhost:5196/');await p.waitForSelector('#load.off',{state:'attached',timeout:60000});
+await p.evaluate(()=>{const r=villa.S.renderer,o=r.render.bind(r);window.C=0;r.render=(...a)=>{C++;o(...a)}});
+for(const[n,f]of[['outside',()=>{}],['salon',()=>villa.go('salon-hommes')],['court',()=>villa.go('cour-avant')],['night',()=>villa.S.setTime(20)]]){await p.evaluate(f);const t=Date.now();await p.waitForTimeout(400);await p.waitForFunction('villa.S.fine.n>=villa.S.fine.samples',null,{timeout:14000}).catch(()=>{});const s=(Date.now()-t)/1000;await p.waitForTimeout(300);await p.evaluate('C=0');await p.waitForTimeout(1200);console.log(n,'sharp after',s,'s, sample',await p.evaluate('villa.S.fine.n'),'- drawings while idle:',await p.evaluate('C'))}
+console.log('errors',er.length,er.slice(0,3));await b.close();

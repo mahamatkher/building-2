@@ -1,0 +1,9 @@
+// Safari's engine (WebKit) in WSL: node saf.mjs <url> <shot.png> [seconds]
+import {createRequire} from 'module';const pw=createRequire(import.meta.url)('playwright-core');
+const[,,url,shot,sec=50]=process.argv,t=Date.now(),s=()=>((Date.now()-t)/1000).toFixed(1)+'s';
+const b=await pw.webkit.launch({headless:true,executablePath:process.env.WEBKIT_RUN});const p=await b.newPage({viewport:{width:+(process.env.VW||1000),height:+(process.env.VH||600)}});
+p.on('console',m=>console.log(s(),m.type(),m.text().slice(0,900)));p.on('pageerror',e=>console.log(s(),'PAGEERROR',e.message,(e.stack||'').slice(0,500)));p.on('requestfailed',r=>console.log(s(),'FAILED',r.url(),r.failure()?.errorText));p.on('crash',()=>console.log(s(),'CRASH'));
+await p.goto(url,{waitUntil:'commit'});let r;while((Date.now()-t)/1000<sec){await p.waitForTimeout(1500);r=await Promise.race([p.evaluate(()=>{const l=document.querySelector('#load');return{ready:!!window.villa,off:l?.className,text:l?.innerText,progress:l?.querySelector('progress')?.value,fine:window.villa?.S.fine.n}}),new Promise(k=>setTimeout(()=>k('busy'),+(process.env.EV||4000)))]).catch(e=>e.message.slice(0,100));if(r?.ready)break;if(r?.text&&/could not|pas pu/.test(r.text))break}
+console.log('webkit',b.version(),s(),JSON.stringify(r));
+console.log(await Promise.race([p.evaluate(()=>{const g=document.createElement('canvas').getContext('webgl2');if(!g)return'no webgl2';const e=g.getExtension('WEBGL_debug_renderer_info');return[g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER),!!g.getExtension('EXT_color_buffer_float'),g.getParameter(g.MAX_TEXTURE_IMAGE_UNITS)].join(' | ')}),new Promise(k=>setTimeout(()=>k('busy'),15000))]));
+await p.waitForTimeout(3000);await p.screenshot({path:shot,timeout:30000}).catch(e=>console.log('shot',e.message.slice(0,80)));await Promise.race([b.close(),new Promise(k=>setTimeout(k,3000))]);process.exit()
